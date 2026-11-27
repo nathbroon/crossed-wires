@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="20%" r="90%">
+      <stop offset="0" stop-color="#18707f"/>
+      <stop offset=".55" stop-color="#0f4c5c"/>
+      <stop offset="1" stop-color="#08303b"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M72 128 a40 40 0 0 1 40 -40 h136 a40 40 0 0 1 40 40 v60 a40 40 0 0 1 -40 40 h-80 l-52 44 v-44 h-4 a40 40 0 0 1 -40 -40z" fill="#ff6b57"/>
+  <path d="M440 324 a40 40 0 0 0 -40 -40 h-136 a40 40 0 0 0 -40 40 v60 a40 40 0 0 0 40 40 h80 l52 44 v-44 h4 a40 40 0 0 0 40 -40z" fill="#f6c453"/>
+  <g fill="none" stroke-width="18" stroke-linecap="round">
+    <path d="M286 120 C470 120 300 220 302 292" stroke="#fff8ec"/>
+    <path d="M286 205 C350 205 392 230 392 292" stroke="#5fd3a8"/>
+  </g>
+  <g fill="#0f4c5c"><circle cx="134" cy="158" r="13"/><circle cx="180" cy="158" r="13"/><circle cx="226" cy="158" r="13"/></g>
+  <text x="332" y="378" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="76" fill="#0f4c5c">?!</text>
+</svg>

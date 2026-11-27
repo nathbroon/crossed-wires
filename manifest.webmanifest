@@ -1,0 +1,28 @@
+{
+  "name": "Crossed Wires",
+  "short_name": "Crossed Wires",
+  "description": "A playful game about working across cultures, set on one office floor in Aarhus.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4c5c",
+  "theme_color": "#0f4c5c",
+  "lang": "en",
+  "categories": ["games", "education", "business"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/1-intro.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Meet the team"},
+    {"src": "screenshots/2-culture.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Map your own culture"},
+    {"src": "screenshots/3-scene.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Read the room"},
+    {"src": "screenshots/4-reveal.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "See where everyone sits"},
+    {"src": "screenshots/5-mirror.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Mirror mode"},
+    {"src": "screenshots/6-results.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Your culture map"}
+  ]
+}

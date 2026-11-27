@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crossed Wires · a game about working across cultures</title>
+<meta name="description" content="A playful phone game about working across cultures. Join a global team in Aarhus, map your own culture, and try not to cross wires with colleagues from 16 countries.">
+<meta name="author" content="Nathan Brown (Croftware)">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="canonical" href="https://crossed-wires.croftware.com/">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crossed Wires">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Croftware">
+<meta property="og:title" content="Crossed Wires">
+<meta property="og:description" content="A playful phone game about working across cultures. Join a global team in Aarhus, map your own culture, and try not to cross wires with colleagues from 16 countries.">
+<meta property="og:url" content="https://crossed-wires.croftware.com/">
+<meta property="og:image" content="https://crossed-wires.croftware.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crossed Wires: cartoon colleagues from around the world in an Aarhus office">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Crossed Wires">
+<meta name="twitter:description" content="A playful phone game about working across cultures. Join a global team in Aarhus, map your own culture, and try not to cross wires with colleagues from 16 countries.">
+<meta name="twitter:image" content="https://crossed-wires.croftware.com/og-image.png">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+/* VOICE: playful, warm, a little cheeky; a pocket game, not a training module
+   IDEA: a day on one Aarhus office floor where the whole world sits within ten metres
+   PICTURE: illustrated scene with a character who reacts to your reply, plus a scale map revealed after each choice
+   COLOUR and TYPE: deep sea-teal housing, sand and coral accents, paper cards; Fredoka titles, Nunito body
+   LAYOUT: one column for phones: HUD, scene, speech bubble, choices; reveal slides up as a sheet */
+:root{color-scheme:dark;--sea:#0f4c5c;--deep:#08303b;--sand:#f6c453;--coral:#ff6b57;--mint:#5fd3a8;--paper:#fff8ec;--ink:#14262c;--muted:#9cc3c9}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+html{background:var(--deep)}
+body{margin:0;background:radial-gradient(130% 1100px at 50% 0%,#18707f,var(--sea) 45%,var(--deep)) no-repeat,var(--deep);color:var(--paper);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.small a{color:var(--sand)}
+h1,h2,.f{font-family:Fredoka,Nunito,sans-serif}
+h1{font-size:44px;line-height:1.05;margin:6px 0 4px;color:var(--sand);text-wrap:balance}
+h2{font-size:32px;line-height:1.05;margin:4px 0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+.big{display:block;width:100%;min-height:54px;border-radius:18px;background:var(--coral);color:#fff;font:600 20px Fredoka,sans-serif;box-shadow:0 5px 0 #c8442f;margin-top:16px;transition:transform .1s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c8442f}
+.big.alt{background:var(--sand);color:var(--ink);box-shadow:0 5px 0 #c4932a}
+.small{font-size:13px;color:var(--muted);margin:14px 0 0}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.meter span{display:flex;justify-content:space-between;font:600 14px Fredoka,sans-serif;color:var(--muted)}
+.meter b{color:var(--paper)}
+.bar{height:12px;border-radius:9px;background:rgba(0,0,0,.28);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+#tb{background:var(--coral)}#db{background:var(--sand)}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.dots i{width:22px;height:8px;border-radius:5px;background:rgba(255,255,255,.18)}
+.dots .cur{background:var(--paper)}.dots .s2{background:var(--mint)}.dots .s1{background:var(--sand)}.dots .s0{background:var(--coral)}
+.tag{font:600 15px Fredoka,sans-serif;color:var(--sand);margin-bottom:6px}
+.stage{border-radius:22px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.08);background:#dfe9e6}
+.stage svg{display:block;width:100%;height:auto}
+.setup{color:var(--muted);margin:12px 2px 8px;font-size:16px}
+.bubble{position:relative;background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 16px 14px;font-size:17px;font-weight:600;margin-bottom:12px}
+.bubble::before{content:"";position:absolute;top:-10px;left:40px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}
+.bubble b{display:block;font:600 13px Fredoka,sans-serif;color:#2a7f8f;margin-bottom:2px}
+.choices{display:grid;gap:10px}
+.ch{text-align:left;min-height:54px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.1);color:var(--paper);font-size:16px;font-weight:600;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transition:transform .12s,background .2s}
+.ch:active{transform:scale(.98)}
+.ch:disabled{opacity:.45}.ch.pick{opacity:1;background:var(--paper);color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(4,22,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet[hidden]{display:none}
+.card{width:100%;max-width:480px;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px 22px;max-height:92vh;overflow:auto;animation:up .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict h2{font-size:30px;margin:0}
+.chip{font:600 13px Fredoka,sans-serif;padding:3px 10px;border-radius:20px;background:#eee3cf;white-space:nowrap}
+.chip.up{background:#d4f4e7;color:#13684b}.chip.dn{background:#ffe0da;color:#a8321f}
+.react{margin:10px 0 6px}
+.better{font-size:15px;background:#f3ead8;border-radius:12px;padding:8px 12px;margin:8px 0}
+.scale{margin:16px 0 6px;padding:14px 12px 10px;border-radius:16px;background:#e3f0ee}
+.scale h3{margin:0 0 4px;font:600 16px Fredoka,sans-serif;color:#1d6a78}
+.poles{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:#47676d}
+.track{position:relative;height:72px;margin:0 8px}
+.track::before{content:"";position:absolute;left:0;right:0;top:34px;height:6px;border-radius:4px;background:linear-gradient(90deg,#2a9d8f,#f6c453,#ff6b57)}
+.pin{position:absolute;top:29px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.pin em{position:absolute;left:50%;transform:translateX(-50%);font:600 13px Fredoka,sans-serif;font-style:normal;white-space:nowrap}
+.pin.a em{bottom:18px}.pin.b em{top:18px}.pin.b{background:#fff;border-color:var(--ink)}
+.insight{font-size:16px;margin:10px 0 0}
+.endlist{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.endlist li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}
+.endlist i{width:14px;height:14px;border-radius:50%;flex:none}
+.endlist span{flex:1}.endlist small{color:var(--muted);white-space:nowrap}
+.score{font:700 64px/1 Fredoka,sans-serif;color:var(--sand);margin:10px 0 0}
+.eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.eyes,.bob,.card{animation:none}.bar i{transition:none}}
+.rolelist{display:grid;gap:12px}
+.role{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 8px;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s;min-height:96px}
+.role:active{transform:translateY(3px)}
+.role svg{width:78px;height:84px;flex:none;background:#dfeef0;border-radius:16px}
+.role b{display:block;font-size:20px;font-weight:600}
+.role span span{display:block;font-size:15px;color:#3f5a60;line-height:1.4}
+.role small{display:inline-block;margin-top:4px;font:600 12px Fredoka,sans-serif;background:#d4f4e7;color:#13684b;padding:2px 8px;border-radius:10px}
+.pin.dk{background:#c8102e;border-color:#fff}
+.big.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.big:disabled{opacity:.45}
+.sub{font-size:24px;color:var(--sand);margin:22px 0 8px}
+.radarbox{background:rgba(0,0,0,.22);border-radius:22px;padding:6px 6px 10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.radarbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font:600 14px Fredoka,sans-serif}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 12px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cc{min-height:40px;padding:6px 14px;border-radius:20px;background:rgba(255,255,255,.1);color:var(--paper);font:600 15px Fredoka,sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.cc.on{background:var(--sand);color:var(--ink);box-shadow:none}
+.sliders{display:grid;gap:4px;margin:8px 0}
+.sl{display:block;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 12px 6px}
+.slh b{font:600 15px Fredoka,sans-serif}
+.sl input{width:100%;height:32px;accent-color:var(--sand);margin:2px 0}
+.slp{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.step{font:600 13px Fredoka,sans-serif;color:var(--muted);margin:8px 0 2px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.pchips .pchip{margin:0}
+.sec svg{width:110px;height:80px;background:#d9e6ef;border-radius:12px}
+.pchip{min-height:40px;padding:6px 14px;margin:6px 0 14px;border-radius:20px;background:rgba(246,196,83,.16);color:var(--sand);font:600 15px Fredoka,sans-serif;box-shadow:inset 0 0 0 2px rgba(246,196,83,.4)}
+.toggle{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px;border-radius:18px;background:rgba(255,255,255,.08);cursor:pointer}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{flex:none;width:52px;height:30px;border-radius:16px;background:rgba(255,255,255,.25);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked+.sw{background:var(--mint)}.toggle input:checked+.sw::after{transform:translateX(22px)}
+.toggle input:focus-visible+.sw{outline:3px solid var(--sand);outline-offset:2px}
+.toggle b{display:block;font-size:18px}.toggle span span{display:block;font-size:14px;color:var(--muted)}
+.gap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin:0 2px 8px}
+.gap b{font:600 13px Fredoka,sans-serif;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.g0{background:#d4f4e7;color:#13684b}.g1{background:#fff1c9;color:#7a5a00}.g2{background:#ffd9c9;color:#9a3d1b}.g3{background:#ff6b57;color:#fff}
+.ch.vote{display:flex;align-items:center;gap:10px}
+.ch .ct{flex:1}
+.vl{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sand);color:var(--ink);font:700 15px Fredoka,sans-serif}
+.vc{flex:none;min-width:34px;text-align:center;font:700 20px Fredoka,sans-serif;color:var(--sand)}
+.ch.bump .vc{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.5)}}
+.chip.br{background:#2e2250;color:#fff}
+.track{height:100px}.track::before{top:50px}.pin{top:45px}.pin.c em{bottom:38px}
+.pin.you{background:var(--sand);border-color:var(--ink)}
+.gapnote{font-size:14px;margin:4px 0 0;color:#2f4d53}
+.mbtn{display:block;width:100%;min-height:48px;margin:6px 0 4px;border-radius:14px;background:#2e2250;color:#fff;font:600 16px Fredoka,sans-serif}
+.discuss{margin-top:12px;padding:12px 14px;border-radius:14px;background:#14262c;color:var(--paper);font-size:16px}
+.discuss b{display:block;font:600 13px Fredoka,sans-serif;color:var(--sand)}
+.mirror{position:fixed;inset:0;z-index:8;background:radial-gradient(120% 80% at 50% 0%,#4b3a86,#2e2250 50%,#170f30);display:flex;justify-content:center;overflow:auto}
+.mirror[hidden]{display:none}
+.mcard{width:100%;max-width:480px;padding:18px 16px 26px;color:#fff;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:scale(.97)}}
+.mt{font-size:22px;color:#e2d5ff;margin:4px 0 10px}
+.mstage{border-radius:22px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.4);filter:saturate(.85)}
+.mstage svg{display:block;width:100%;height:auto}
+.heard{font-size:16px;margin:14px 2px 10px}.heard span{display:block;font-size:13px;color:#c7b8f0}
+.thought{position:relative;background:#fff;color:#2e2250;border-radius:28px;padding:16px 18px;font-size:17px;font-weight:600;font-style:italic;margin:34px 0 8px}
+.thought::before,.thought::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.thought::before{width:18px;height:18px;top:-14px;left:36px}.thought::after{width:10px;height:10px;top:-26px;left:26px}
+.mbonus{font:600 14px Fredoka,sans-serif;color:var(--mint);margin:4px 0 0}
+.share pre{white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:rgba(0,0,0,.25);border-radius:14px;padding:12px 14px;margin:18px 0 0}
+.share textarea{width:100%;margin-top:10px;font:16px Nunito,sans-serif;border-radius:12px;padding:10px}
+em.mr{font-style:normal;font-size:12px;background:#4b3a86;padding:1px 7px;border-radius:8px;margin-left:4px}
+.card{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.mcard{padding-bottom:max(26px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="intro">
+  <div class="stage"><svg id="introArt" viewBox="0 0 360 220" role="img" aria-label="Colleagues from around the world in an Aarhus office"></svg></div>
+  <h1>Crossed Wires</h1>
+  <p>Welcome to Havblik on the harbour in Aarhus. Choose your business: software, product design, toy design, science or engineering. Under one roof: Danes and Norwegians, plus colleagues from the USA, the UK, Germany, France, China, Japan, India, Israel, Nigeria and Brazil. Map your own culture, pick a role, and keep both <b style="color:var(--coral)">trust</b> and <b style="color:var(--sand)">delivery</b> high.</p>
+  <button class="big" id="go">Start</button>
+  <button class="big alt" id="daily">Daily Havblik</button>
+  <p class="small" id="dailyNote"></p>
+  <p class="small">Inspired by the eight scales in Erin Meyer's <i>The Culture Map</i>. Where countries sit is approximate, and individual people vary. Havblik and everyone in it are fictional. Not affiliated with or endorsed by Erin Meyer or her publisher.</p>
+  <p class="small">© 2026 Nathan Brown · <a href="https://www.croftware.com">Croftware</a> · Free to play</p>
+</section>
+
+<section id="sector" hidden>
+  <p class="step">Step 1 of 3</p><h2 style="color:var(--sand);margin-top:0">What kind of company is Havblik?</h2>
+  <p style="color:var(--muted);margin:4px 0 12px">Same people, same office in Aarhus Ø. The work, the vocabulary and what’s at stake change with the business.</p>
+  <div id="secList" class="rolelist"></div>
+</section>
+
+<section id="profile" hidden>
+  <p class="step">Step 2 of 3</p><h2 style="color:var(--sand);margin-top:0">Where do you come from?</h2>
+  <p style="color:var(--muted);margin:4px 0 10px">Pick your home culture, then nudge the sliders until it feels like you. Every scene measures the gap between you and your colleague.</p>
+  <div id="cList" class="cchips"></div>
+  <div class="radarbox"><svg id="pRadar" viewBox="0 0 360 290" role="img" aria-label="Your culture map compared with Denmark"></svg>
+    <div class="legend"><span><i style="background:#f6c453"></i>You: <b id="pName"></b></span><span><i style="background:#ff4d5e"></i>Denmark</span></div></div>
+  <p class="hint">Further from the centre means more implicit, indirect, examples-first, hierarchical, top-down, relationship-led, conflict-avoiding and flexible.</p>
+  <div id="sliders" class="sliders"></div>
+  <button class="big" id="saveP">This is me</button>
+</section>
+
+<section id="roles" hidden>
+  <p class="step">Step 3 of 3</p><h2 style="color:var(--sand);margin-top:0">Who are you at Havblik?</h2>
+  <div class="pchips"><button class="pchip" id="editS"></button><button class="pchip" id="editP"></button></div>
+  <div id="roleList" class="rolelist"></div>
+  <label class="toggle"><input type="checkbox" id="ws"><span class="sw"></span><span><b class="f">Workshop mode</b><span>One shared screen. The team taps to vote, locks in an answer, then discusses the reveal.</span></span></label>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <div class="meter"><span>Trust <b id="tv">50</b></span><div class="bar"><i id="tb" style="width:50%"></i></div></div>
+    <div class="meter"><span>Delivery <b id="dv">50</b></span><div class="bar"><i id="db" style="width:50%"></i></div></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="tag" id="tag"></div>
+  <div class="gap" id="gap"></div>
+  <div class="stage"><svg id="scene" viewBox="0 0 360 240" role="img" aria-label="Scene"></svg></div>
+  <p class="setup" id="setup"></p>
+  <div class="bubble"><b id="who"></b><span id="line"></span></div>
+  <div class="choices" id="choices"></div>
+  <button class="big" id="lock" hidden>Lock in the team’s answer</button>
+</section>
+
+<section id="end" hidden>
+  <h1 id="rank"></h1>
+  <div class="score" id="score"></div>
+  <p id="endSub" style="margin:4px 0 0;color:var(--muted)"></p>
+  <h2 class="sub">Your culture map</h2>
+  <div class="radarbox"><svg id="eRadar" viewBox="0 0 360 290" role="img" aria-label="Your culture map compared with Denmark and a colleague's culture"></svg>
+    <div class="legend" id="eLegend"></div></div>
+  <div id="eChips" class="cchips"></div>
+  <ul class="endlist" id="endlist"></ul>
+  <div class="share"><pre id="shareTxt"></pre><button class="big" id="copy">Copy result</button><textarea id="fallback" rows="6" readonly hidden></textarea></div>
+  <button class="big alt" id="again">Play this role again</button>
+  <button class="big ghost" id="swap">Try another role</button>
+</section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="vt">
+    <div class="verdict"><h2 id="vt"></h2><span id="chips"></span></div>
+    <p class="react" id="react"></p>
+    <div class="better" id="better" hidden></div>
+    <button class="mbtn" id="mirrorBtn" hidden></button>
+    <div class="scale">
+      <h3 id="sname"></h3>
+      <div class="poles"><span id="p0"></span><span id="p1" style="text-align:right"></span></div>
+      <div class="track" id="track"></div>
+      <p class="gapnote" id="gapnote"></p>
+    </div>
+    <p class="insight" id="insight"></p>
+    <div class="discuss" id="discuss" hidden></div>
+    <button class="big alt" id="next">Next</button>
+  </div>
+</div>
+
+<div class="mirror" id="mirror" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <p class="mt f" id="mTitle"></p>
+    <div class="mstage"><svg id="mScene" viewBox="0 0 360 240" role="img" aria-label="The scene from your colleague's side"></svg></div>
+    <p class="heard" id="mHeard"></p>
+    <div class="thought" id="mThought"></div>
+    <p class="mbonus" id="mBonus" hidden>+3 trust for seeing it their way</p>
+    <button class="big" id="mBack">Back to being me</button>
+  </div>
+</div>
+
+<script>
+{
+const P={
+ you:{n:"You",from:"Aarhus",skin:"#e8bf98",hair:"#5a3b25",style:"short",shirt:"#f6c453"},
+ mette:{n:"Mette",from:"Aarhus, Denmark",skin:"#f7dccb",hair:"#e6c27a",style:"long",shirt:"#2f6fb0"},
+ soren:{n:"Søren",from:"Silkeborg, Denmark",skin:"#f5d6c0",hair:"#b98a52",style:"short",shirt:"#3aa17e",beard:1},
+ lars:{n:"Lars, the CEO",from:"Copenhagen, Denmark",skin:"#f1d0b8",hair:"#bfbfbf",style:"short",shirt:"#33414a",glasses:1},
+ yuki:{n:"Yuki",from:"Osaka, Japan",skin:"#f3cfae",hair:"#22201f",style:"bob",shirt:"#6c8cff"},
+ emily:{n:"Emily",from:"Leeds, UK",skin:"#f6d5c3",hair:"#c9783f",style:"long",shirt:"#2f9e8f"},
+ camille:{n:"Camille",from:"Lyon, France",skin:"#efc9a8",hair:"#3b2a20",style:"bun",shirt:"#e2556b"},
+ wei:{n:"Wei",from:"Shanghai, China",skin:"#f0cba4",hair:"#151515",style:"short",shirt:"#8a6cf0"},
+ jonas:{n:"Jonas",from:"Munich, Germany",skin:"#f4d2bb",hair:"#d9b36a",style:"short",shirt:"#3c7bd9",glasses:1},
+ rafael:{n:"Rafael",from:"São Paulo, Brazil",skin:"#c58c62",hair:"#2a1a12",style:"curly",shirt:"#f29f3a"},
+ avi:{n:"Avi",from:"Tel Aviv, Israel",skin:"#dcab82",hair:"#2b2018",style:"curly",shirt:"#47b36b",beard:1},
+ priya:{n:"Priya",from:"Bengaluru, India",skin:"#b97a55",hair:"#1b1210",style:"long",shirt:"#e86fb0"},
+ olu:{n:"Olu",from:"Lagos, Nigeria",skin:"#7a4a2e",hair:"#111",style:"short",shirt:"#d9534f"}
+};
+
+const POLES={
+ Communicating:["Low-context: say it plainly","High-context: read between the lines"],
+ Evaluating:["Direct negative feedback","Indirect negative feedback"],
+ Persuading:["Principles first","Examples first"],
+ Leading:["Egalitarian","Hierarchical"],
+ Deciding:["Consensual","Top-down"],
+ Trusting:["Task-based","Relationship-based"],
+ Disagreeing:["Open debate","Avoids confrontation"],
+ Scheduling:["Linear time","Flexible time"]
+};
+
+let ROLES=[
+{id:"lead",name:"Team lead",shirt:"#ff6b57",blurb:"You lead Team Tide, eleven people from eight countries on one open-plan floor in Aarhus Ø.",rounds:[
+{scale:"Communicating",who:"yuki",scene:"room",
+ setup:"At the Monday stand-up you suggest pulling {release} forward a week. Yuki, your {qa}, replies:",
+ line:"That is an interesting idea. It may be a little difficult. We will think about it.",
+ c:[{t:"Great, that’s settled then. I’ll update the plan.",s:0,r:"Yuki nods politely. A week later, {testing} hasn’t moved at all."},
+    {t:"Catch Yuki for a coffee afterwards and ask what makes it difficult.",s:2,r:"Away from the group, Yuki gives you three solid reasons it won’t work, and one way it might."},
+    {t:"Ask everyone to post any risks on the team channel by Friday.",s:1,r:"Yuki posts a careful note about “some small challenges”. Useful, but you still have to read between the lines."}],
+ dots:[["Denmark",14],["Japan",95]],
+ ins:"Danes are low-context: people mostly say what they mean. To Yuki, “a little difficult” in front of the whole team is a clear no. Tip: on a mixed floor, write down what was agreed, but ask about concerns one to one."},
+{scale:"Evaluating",who:"emily",scene:"desk",
+ setup:"Emily’s {report} has real problems. She stops by your desk:",
+ line:"So, did you get a chance to look at the report? Hope it was all right!",
+ c:[{t:"Honestly? It doesn’t work. The analysis is wrong and it needs redoing.",s:0,r:"That might be fine with Søren, but Emily goes pale. She hears it as “you’ve failed”."},
+    {t:"Book ten minutes in private. Name what’s good, then be clear and specific about the two things that must change.",s:2,r:"Emily takes notes and leaves with a plan. Your feedback was clear without knocking her down."},
+    {t:"“Really nice work! Maybe a few tiny tweaks if you have time.”",s:1,r:"Emily is pleased and changes a comma. Your real message got lost under the softening."}],
+ dots:[["Denmark",30],["UK",62]],
+ ins:"Danish feedback is fairly direct. British feedback is wrapped in softeners like “quite”, “a bit” and “perhaps”. Your normal style can land harder than you meant with Emily, and much too softly with Avi. Adjust the dial for each person."},
+{scale:"Persuading",who:"camille",scene:"pitch",
+ setup:"You pitch a new planning tool to the team with three quick success stories. Camille raises a hand:",
+ line:"Nice examples. But what is the reasoning? Why should this work for us in general?",
+ c:[{t:"Show two more examples. Evidence speaks for itself.",s:0,r:"Camille folds her arms. More stories just suggest you haven’t thought it through."},
+    {t:"Step back: explain the model and your assumptions, then return to the examples.",s:2,r:"Camille starts testing your logic out loud. She’s engaged, which is a good sign."},
+    {t:"Promise to send her the background later, and carry on.",s:1,r:"She lets you finish, but holds back her support until she sees the reasoning."}],
+ dots:[["France",14],["Denmark",60]],
+ ins:"French education trains people to reason from principles before reaching a conclusion. Danish teams tend to prefer “show me it working”. Tip: for a mixed room, give a short framework first, then the cases."},
+{scale:"Leading",who:"wei",scene:"board",
+ setup:"Wei joined three weeks ago. For the fifth time today he comes to your desk:",
+ line:"Before I change {setup}, is that OK with you?",
+ c:[{t:"Keep approving every change. He’ll relax eventually.",s:0,r:"Wei keeps asking, the queue at your desk grows, and he never gets the confidence to decide."},
+    {t:"Explain how it works here: draw the line between what he decides alone and what needs you, and check in weekly.",s:2,r:"Wei looks relieved. A clear boundary feels safe. Within a month he’s making the calls himself."},
+    {t:"“Wei, you don’t need to ask me. Just decide!”",s:1,r:"He nods, but it sounds like a test. Without clear limits, he still worries about overstepping."}],
+ dots:[["Denmark",3],["China",88]],
+ ins:"Denmark is one of the most egalitarian workplaces anywhere: first names, open challenge, and bosses who expect you to just get on with it. Someone from a hierarchical culture can find this disorienting. Make the unwritten rules explicit."},
+{scale:"Deciding",who:"olu",scene:"team",
+ setup:"The team has discussed {architecture} for 40 minutes. Everyone has had a say. Olu turns to you:",
+ line:"We’ve all talked. You’re the boss, so just tell us what we’re doing.",
+ c:[{t:"Decide on the spot and move on.",s:1,r:"Olu is happy, but Søren and Jonas feel steamrolled, and buy-in suffers."},
+    {t:"Keep discussing until everyone fully agrees.",s:0,r:"An hour later, nothing is decided. Olu quietly checks his phone."},
+    {t:"Spell out the process: input until Thursday, then you decide with the team and write it down.",s:2,r:"Everyone knows when and how the decision will be made, and why it will stick."}],
+ dots:[["Denmark",25],["Nigeria",80]],
+ ins:"Danish teams lean towards consensus: they talk it through and expect the boss to listen. People from more top-down cultures expect the leader to decide. Tip: be explicit about how the decision will be made before you make it."},
+{scale:"Trusting",who:"rafael",scene:"kantine",
+ setup:"Rafael has seemed flat lately. Over rye bread in the kantine he admits:",
+ line:"Everyone goes home at four. Lunch takes twenty minutes. I don’t really know anyone here.",
+ c:[{t:"“Focus on great work. Trust here comes from delivery.”",s:0,r:"True for Søren, maybe, but Rafael hears “nobody cares about you here”."},
+    {t:"Invite him for a long coffee walk by the harbour, and bring him along to fredagsbar.",s:2,r:"A walk becomes a weekly habit, and at fredagsbar Rafael finally connects with the team."},
+    {t:"Send him a link to the staff social club.",s:1,r:"A nice thought, but a link isn’t a relationship."}],
+ dots:[["Denmark",15],["Brazil",80]],
+ ins:"Danish work trust is task-based: reliability earns it, and evenings belong to family. In relationship-based Brazil, trust grows through time spent together. Danish rituals such as fredagsbar, cake days and the kantine are where those bonds can form here."},
+{scale:"Disagreeing",who:"avi",scene:"team",
+ setup:"You present the roadmap. Avi leans in. Yuki stares at the table:",
+ line:"Sorry, but I completely disagree. There are three big holes here. Let me show you.",
+ c:[{t:"Shut it down politely: “Let’s keep this constructive.”",s:0,r:"Avi is baffled. He was being constructive, and now his three holes go unfixed."},
+    {t:"Debate it with energy, then go round the table so quieter voices get a turn too.",s:2,r:"Two of Avi’s holes were real, and Yuki quietly spots a third. That’s the best meeting this month."},
+    {t:"Suggest you take it offline.",s:1,r:"Fine, but Avi sees open debate as how good ideas are tested, so you lose energy in the room."}],
+ dots:[["Israel",5],["Denmark",38]],
+ ins:"Israeli workplace culture treats open disagreement as healthy, and it doesn’t harm the relationship. Danes are fairly comfortable with debate too, but prefer it calm and informal. A Japanese colleague may say nothing at all. Leading a mixed team means protecting both the debate and the quiet ones."},
+{scale:"Scheduling",who:"priya",scene:"clock",
+ setup:"The {milestone} was meant to be today. Priya is cheerful:",
+ line:"Don’t worry, it will be ready! The date can move a little, no?",
+ c:[{t:"Fine, just let me know when it’s done.",s:0,r:"“A little” becomes three weeks, and the Danish team downstream is furious."},
+    {t:"Agree which dates are truly fixed and why, then add short mid-week check-ins.",s:2,r:"Priya appreciates the clarity. She stays flexible on how, and the fixed dates hold."},
+    {t:"“The date is the date. Full stop.”",s:1,r:"Priya delivers, but feels distrusted, and stops warning you early about problems."}],
+ dots:[["Denmark",10],["India",86]],
+ ins:"Denmark runs on linear time: the calendar is sacred and people leave at 16:00 for pickup. In flexible-time cultures plans adapt as priorities shift, and being responsive is a virtue. Tip: be explicit about the few dates that can’t move."}
+]},
+
+{id:"member",name:"Team member",shirt:"#5fd3a8",blurb:"You’re {role} on a mixed team. Your boss Mette is Danish, and your peers come from all over.",rounds:[
+{scale:"Communicating",who:"wei",scene:"desk",
+ setup:"You hand Wei {module}. Later he wanders over:",
+ line:"This {modShort} is… quite interesting. Maybe a bit complicated for me.",
+ c:[{t:"“You’ll figure it out!”",s:0,r:"Wei struggles alone for a week. He was asking for help, and you missed it."},
+    {t:"Offer to pair on it for an hour this afternoon.",s:2,r:"Wei brightens. You untangle it together without him having to admit he’s stuck."},
+    {t:"Mention to Mette that Wei might need support.",s:1,r:"Mette helps, but Wei is embarrassed that it went to the boss."}],
+ dots:[["Denmark",14],["China",80]],
+ ins:"In high-context cultures a request for help is often hinted at rather than stated. A Dane would usually just say “I’m stuck”. Listen for the hint, and make it easy to accept help without losing face."},
+{scale:"Evaluating",who:"jonas",scene:"screen",
+ setup:"Jonas reviewed your {prwork}. His comment:",
+ line:"This is wrong. {flaw} is not acceptable. Please {redo}.",
+ c:[{t:"Complain to Mette that Jonas is being rude.",s:0,r:"Mette is confused. To Jonas that was a normal review, and now there’s friction."},
+    {t:"Ask him which part matters most, fix it, and thank him.",s:2,r:"Jonas explains in detail and approves the next version. He was critiquing {workNoun}, not you."},
+    {t:"Quietly redo everything without asking.",s:1,r:"The fix works, but you redid twice as much as you needed to."}],
+ dots:[["Germany",14],["UK",62]],
+ ins:"German feedback tends to be direct and focused on the work, not the person. Someone from an indirect culture can hear it as an attack. Separate the message from the delivery."},
+{scale:"Persuading",who:"mette",scene:"screen",
+ setup:"You’ve written six pages on why the team should adopt {lib}. Mette skims the first page:",
+ line:"Sounds interesting. Can you just show me it working on our {ours}?",
+ c:[{t:"Walk her through the full theory first. The details matter.",s:0,r:"Mette’s eyes glaze over by page three. She has a pickup at 15:30."},
+    {t:"Build a 20-minute demo on the real {ours2}.",s:2,r:"Mette watches it run and says “fint, let’s try it”. In Danish, that’s a yes."},
+    {t:"Send her the six pages to read later.",s:1,r:"She means to read them. They sit in her inbox for two weeks."}],
+ dots:[["France",14],["Denmark",62]],
+ ins:"Danish workplaces lean practical: show me, then tell me why. Colleagues trained in principles-first systems (France, Italy, Spain) may want the reasoning up front. Know who you’re persuading."},
+{scale:"Leading",who:"lars",scene:"team",
+ setup:"The CEO drops into your team meeting and sits down at the table. He turns to you:",
+ line:"I think we should {ship}. What do you think? Be honest.",
+ c:[{t:"Agree. He’s the CEO, after all.",s:1,r:"Lars nods, but looks a little disappointed. He actually wanted your view."},
+    {t:"Tell him honestly you think Friday is risky, and why.",s:2,r:"Lars listens, asks two questions and moves the date. Afterwards Mette gives you a thumbs-up."},
+    {t:"Stay quiet and tell Mette your worries afterwards.",s:0,r:"Friday arrives, {breaks}, and Lars wonders why nobody said anything."}],
+ dots:[["Denmark",3],["India",80]],
+ ins:"In Denmark even the CEO expects to be challenged. Hierarchy is flat, first names are normal, and silence can look like agreement. In hierarchical cultures, contradicting a senior leader in public would be risky. Here it’s expected."},
+{scale:"Deciding",who:"soren",scene:"board",
+ setup:"The team has talked about {branching} for an hour without deciding. Søren stretches:",
+ line:"Let’s sleep on it and pick it up again on Thursday.",
+ c:[{t:"Push for a vote right now.",s:0,r:"The room tenses. A forced vote feels like bulldozing to people who haven’t been heard yet."},
+    {t:"Use the gap: talk to people one to one before Thursday.",s:2,r:"By Thursday you’ve heard everyone’s concerns. The decision takes ten minutes, and it sticks."},
+    {t:"Wait for Mette to decide.",s:1,r:"Mette doesn’t decide. She expects the team to work it out."}],
+ dots:[["Denmark",25],["USA",64]],
+ ins:"Danish teams value consensus and broad buy-in, so decisions can feel slow. Once made, they stick and implementation is quick. The real work often happens in the conversations between meetings."},
+{scale:"Trusting",who:"soren",scene:"fredagsbar",
+ setup:"It’s 15:30 on a Friday. Søren pokes his head round your screen:",
+ line:"Coming to fredagsbar? Just one, beer or sodavand, whatever you like.",
+ c:[{t:"“Sorry, too busy, maybe another time.”",s:0,r:"Søren shrugs. After a few weeks of this, the invites quietly stop."},
+    {t:"Go for half an hour, even with a soft drink.",s:2,r:"You learn more about the team in 30 minutes than in a month of stand-ups."},
+    {t:"Say yes, then leave after five minutes.",s:1,r:"You showed up, at least. Next time stay long enough to actually chat."}],
+ dots:[["Denmark",15],["Brazil",80]],
+ ins:"Danish work trust is mostly task-based. Rituals like fredagsbar, birthday cake and shared lunch are where the team becomes a team. Alcohol is optional, and showing up is what counts."},
+{scale:"Disagreeing",who:"camille",scene:"room",
+ setup:"You suggest {testappr}. Camille jumps in, eyes shining:",
+ line:"No, no, I completely disagree! Go on then, defend your idea!",
+ c:[{t:"Back down: “OK, maybe you’re right.”",s:0,r:"Camille is disappointed. She wanted a proper debate, and you gave up your idea for nothing."},
+    {t:"Argue back with reasons, and enjoy it.",s:2,r:"Ten lively minutes later you’ve refined the idea together. Camille buys you a coffee."},
+    {t:"“Let’s agree to disagree.”",s:1,r:"Politely ends it, but the idea never gets tested properly."}],
+ dots:[["France",12],["Denmark",38]],
+ ins:"In France, debating ideas is a form of engagement, even affection. Danish colleagues debate too, but in a calmer, more low-key way. Neither style means anyone is angry."},
+{scale:"Scheduling",who:"mette",scene:"clock",
+ setup:"Mette booked {sprint} for 14:00. It’s 13:58 and you’re finishing {thing}. She messages:",
+ line:"We’re starting at 14:00. I have to leave at 15:30 for pickup.",
+ c:[{t:"Finish {thing} and wander in at about 14:10.",s:0,r:"They’ve started without you, and your demo slot has gone."},
+    {t:"Leave {thing} for later and be there at 14:00.",s:2,r:"The review runs to time, ends at 15:25, and Mette makes her pickup."},
+    {t:"Message “5 min late, sorry!” and finish {thing}.",s:1,r:"Polite, but in Denmark five minutes late to a meeting still counts as late."}],
+ dots:[["Denmark",10],["Nigeria",82]],
+ ins:"Danish working life runs on linear time. Meetings start on the minute and the day ends around 16:00 so people can get home to family. In flexible-time cultures, a few minutes either way barely register."}
+]},
+
+{id:"new",name:"New arrival",shirt:"#6c8cff",blurb:"You moved to Denmark three weeks ago. Your colleagues are friendly, but the unwritten rules are a mystery.",rounds:[
+{scale:"Communicating",who:"mette",scene:"desk",
+ setup:"On day one, your manager Mette points you to the onboarding wiki:",
+ line:"Everything is in the wiki. If anything is unclear, just ask.",
+ c:[{t:"Wait for her to check in on how you’re doing.",s:0,r:"She doesn’t come. In her view she told you to ask, so she assumes all is well."},
+    {t:"Write down your questions and ask her directly.",s:2,r:"Mette answers them all happily. “Just ask” meant exactly that."},
+    {t:"Quietly ask another newcomer instead.",s:1,r:"You get half the answers, and some of them are wrong."}],
+ dots:[["Denmark",14],["Japan",95]],
+ ins:"Denmark is low-context: the words carry the message. “Just ask” is a literal instruction, not politeness. Asking direct questions isn’t pushy here. It’s expected."},
+{scale:"Evaluating",who:"soren",scene:"pitch",
+ setup:"After your first presentation, Søren gives feedback over coffee:",
+ line:"It was fine. Slide four was confusing, and it was too long. Otherwise good.",
+ c:[{t:"Feel crushed. He clearly thinks you did badly.",s:0,r:"You spend the weekend worrying. On Monday Søren tells someone your talk was “really good”."},
+    {t:"Thank him, fix slide four, and cut five minutes.",s:2,r:"Your next version lands brilliantly. Søren says “nice” and means it."},
+    {t:"Ask Mette whether Søren is unhappy with you.",s:1,r:"Mette laughs: that was positive feedback, Danish style."}],
+ dots:[["Denmark",30],["UK",62]],
+ ins:"Danes understate praise (“fint”, “fine”, is a compliment) and state problems plainly and calmly. If you come from a culture of lots of praise and softened criticism, it can feel cold. It isn’t."},
+{scale:"Persuading",who:"jake",scene:"board",
+ setup:"You present your idea for {pipeline}, starting with the underlying principles. Ten minutes in, Jake, who moved over from the Chicago office, asks:",
+ line:"OK, but what does this actually mean for us on Monday?",
+ c:[{t:"Explain the principles in more depth.",s:0,r:"Jake politely checks his watch. The room has lost interest."},
+    {t:"Jump to three concrete steps for next week.",s:2,r:"Heads nod. Afterwards, Jake asks to hear more about the theory."},
+    {t:"Promise examples in a follow-up email.",s:1,r:"OK, but the momentum is gone."}],
+ dots:[["Italy",12],["Denmark",62]],
+ ins:"American and Danish colleagues tend to start from the practical. If you were trained to build an argument from first principles, flip the order here: next steps first, then the reasoning for anyone who wants it."},
+{scale:"Leading",who:"mette",scene:"room",
+ setup:"You ask Mette exactly how she wants {bug} solved. She smiles:",
+ line:"Don’t wait for me. You decide how to solve it. I trust you.",
+ c:[{t:"Wait politely for clearer instructions.",s:0,r:"Two days pass. Mette is puzzled that nothing has happened."},
+    {t:"Make a plan, decide, and send her a two-line update.",s:2,r:"Mette replies “super” and moves on. That’s exactly what she hoped for."},
+    {t:"Ask her to approve each step as you go.",s:1,r:"She approves them, but wonders why you need her for every step."}],
+ dots:[["Denmark",3],["South Korea",90]],
+ ins:"In Danish workplaces autonomy is a sign of trust, not neglect. Managers coach rather than command. If you come from a hierarchical culture, waiting for instructions can look like a lack of initiative here."},
+{scale:"Deciding",who:"ingrid",scene:"team",
+ setup:"After a long, friendly meeting nobody announced a decision. You ask Ingrid, who ran the meeting, who actually decided. She looks surprised:",
+ line:"We all did. It’s in the notes. We start tomorrow.",
+ c:[{t:"Wait for formal sign-off from a manager.",s:0,r:"Everyone starts without you. You’ve fallen behind on day one of the project."},
+    {t:"Read the notes and start tomorrow with everyone else.",s:2,r:"You’re in step with the team from the first day."},
+    {t:"Email Mette to double-check.",s:1,r:"She replies “yes, as agreed”, which is fine, but it wasn’t needed."}],
+ dots:[["Denmark",25],["China",82]],
+ ins:"In consensual Scandinavian teams the decision is often the shared understanding at the end of the discussion, not a statement from the boss. Learn to recognise when a group has quietly decided."},
+{scale:"Trusting",who:"soren",scene:"kantine",
+ setup:"You’ve invited a few colleagues round for dinner. Søren, over lunch:",
+ line:"Ah, that’s kind. Hmm, maybe some time. Evenings are busy with the kids.",
+ c:[{t:"Take it personally and stop trying.",s:0,r:"You start eating lunch alone at your desk. The distance grows."},
+    {t:"Join the rituals: kantine lunch, cake on birthdays, fredagsbar, maybe a club.",s:2,r:"Months later Søren invites you to his summer house. In Denmark trust grows slowly, and then it’s solid."},
+    {t:"Keep inviting them every week.",s:1,r:"Friendly, but it starts to feel like pressure."}],
+ dots:[["Denmark",15],["Brazil",80]],
+ ins:"Danish trust at work is task-based, and evenings belong to family. Friendships form slowly through shared activities and the clubs Danes call foreninger. Patience and showing up pay off."},
+{scale:"Disagreeing",who:"ingrid",scene:"team",
+ setup:"You disagree with the plan but haven’t said so. At the end of the meeting Ingrid, who’s chairing, turns to you:",
+ line:"You’ve been quiet. Do you see it differently? Please say so.",
+ c:[{t:"“No, no, it’s all fine.”",s:0,r:"The plan goes ahead, with exactly the flaw you spotted."},
+    {t:"Share your concern calmly, with one clear reason.",s:2,r:"Ingrid thanks you, the plan changes, and colleagues ask your opinion more often."},
+    {t:"Email her privately afterwards.",s:1,r:"She appreciates it, but would have liked the group to hear it."}],
+ dots:[["Denmark",38],["Japan",95]],
+ ins:"Danes and Norwegians generally see respectful disagreement as useful, not rude. It isn’t personal. Silence is usually read as agreement. Here, saying you disagree is part of doing your job."},
+{scale:"Scheduling",who:"mette",scene:"clock",
+ setup:"The 09:00 meeting starts exactly on time, with the agenda on screen. You have an urgent topic that isn’t on it. Mette:",
+ line:"Good morning! Agenda’s up. We finish at 09:30.",
+ c:[{t:"Raise it at once and let the meeting run over.",s:0,r:"Several people leave at 09:30 for their next meeting, in the middle of your point."},
+    {t:"Ask for five minutes at the end, or a slot on the next agenda.",s:2,r:"Mette gives you the last five minutes. The meeting still ends at 09:30, and everyone is happy."},
+    {t:"Say nothing and hope it comes up.",s:1,r:"It doesn’t. You have to chase people by email."}],
+ dots:[["Denmark",10],["Nigeria",82]],
+ ins:"Denmark runs on linear time: start on the minute, follow the agenda, finish when promised. Flexibility is welcome, as long as it’s planned in."}
+]}
+];
+
+const SECTORS=[
+{id:"software",name:"Software",co:"Havblik Digital",what:"Apps and cloud platforms",
+ w:{release:"the release",qa:"test lead",testing:"testing",report:"customer report",setup:"the test setup",architecture:"the new architecture",milestone:"integration milestone",role:"a developer",module:"the billing module",modShort:"module",prwork:"pull request",flaw:"The error handling",redo:"rewrite",workNoun:"the code",lib:"a new library",ours:"code",ours2:"codebase",ship:"ship on Friday",breaks:"the release breaks",branching:"the new branching strategy",testappr:"a new testing approach",sprint:"the sprint review",thing:"the commit",pipeline:"a new data pipeline",bug:"a tricky customer bug"}},
+{id:"design",name:"Product design",co:"Havblik Studio",what:"Danish furniture, lighting and homeware",
+ w:{release:"the launch",qa:"user-testing lead",testing:"user testing",report:"user research report",setup:"the colour palette",architecture:"the new design language",milestone:"prototype hand-off",role:"a product designer",module:"the hinge mechanism",modShort:"mechanism",prwork:"prototype",flaw:"The hinge",redo:"redo it",workNoun:"the design",lib:"a new 3D-printing workflow",ours:"products",ours2:"prototype",ship:"go into production on Friday",breaks:"the first production run comes out faulty",branching:"the new design review process",testappr:"a new user-testing method",sprint:"the design critique",thing:"the sketch",pipeline:"a new prototyping workflow",bug:"a tricky customer complaint about a wobbly chair"}},
+{id:"toys",name:"Toy design",co:"Havblik Play",what:"Building toys, figures and play sets",
+ w:{release:"the spring range launch",qa:"safety-testing lead",testing:"safety testing",report:"playtest report",setup:"the colour set",architecture:"the new play system",milestone:"tooling hand-off",role:"a toy designer",module:"the clip-together joint",modShort:"joint",prwork:"playtest prototype",flaw:"The small-parts risk",redo:"redo it",workNoun:"the design",lib:"a new rapid-prototyping printer",ours:"toys",ours2:"prototype",ship:"send the moulds to the factory on Friday",breaks:"the first moulds come back wrong",branching:"the new playtesting process",testappr:"a new way of playtesting with children",sprint:"the design critique",thing:"the sketch",pipeline:"a new concept-to-playtest workflow",bug:"a tricky parent complaint about a toy that snaps"}},
+{id:"science",name:"Science",co:"Havblik Bio",what:"Drug discovery research",
+ w:{release:"the screening run",qa:"assay lead",testing:"the assay work",report:"data analysis report",setup:"the plate layout",architecture:"the new screening strategy",milestone:"data package",role:"a scientist",module:"the dose-response analysis",modShort:"analysis",prwork:"assay protocol",flaw:"The control design",redo:"rewrite it",workNoun:"the protocol",lib:"a new lab-automation platform",ours:"data",ours2:"dataset",ship:"send the data package to our partner on Friday",breaks:"the partner finds errors in the data",branching:"the new sample-tracking system",testappr:"a new statistical analysis approach",sprint:"the lab meeting",thing:"your notebook entry",pipeline:"a new screening cascade",bug:"a tricky failed experiment"}},
+{id:"engineering",name:"Engineering",co:"Havblik Wind",what:"Wind turbine engineering",
+ w:{release:"the prototype test",qa:"test-rig lead",testing:"rig testing",report:"fatigue analysis report",setup:"the test-rig settings",architecture:"the new blade design",milestone:"design freeze",role:"an engineer",module:"the gearbox model",modShort:"model",prwork:"drawings",flaw:"The tolerance stack-up",redo:"redo them",workNoun:"the drawings",lib:"a new simulation package",ours:"models",ours2:"turbine model",ship:"start the field test on Friday",breaks:"the field test is aborted",branching:"the new change-control process",testappr:"a new simulation approach",sprint:"the design review",thing:"the calculation",pipeline:"a new testing process",bug:"a tricky vibration fault"}}
+];
+const SCREENS={
+ software:`<rect x="186" y="18" width="156" height="110" rx="4" fill="#1e2a38"/><g font-family="monospace" font-size="9" style="white-space:pre">${["def bill(acct):","  try:","    run(acct)","  except:","    pass  # ?!","  return ok"].map((l,k)=>`<text x="196" y="${38+k*15}" fill="${k===4?'#ff6b57':'#9fe0c4'}">${l}</text>`).join('')}</g>`,
+ design:`<rect x="186" y="18" width="156" height="110" rx="4" fill="#fbf7ef" stroke="#c9bfae" stroke-width="3"/><g fill="none" stroke="#33414a" stroke-width="2.5" stroke-linecap="round"><path d="M220 60 Q226 40 250 42 L256 84 L216 86 Z"/><path d="M218 86 L212 114 M254 84 L262 114 M236 86 L236 112"/><path d="M286 112 L300 62 L318 50"/></g><circle cx="320" cy="48" r="10" fill="#f6c453"/><path d="M300 62 L286 112" stroke="#ff6b57" stroke-width="2.5"/><circle cx="300" cy="62" r="4" fill="#ff6b57"/>`,
+ toys:`<rect x="186" y="18" width="156" height="110" rx="4" fill="#fff6e0" stroke="#e8c98a" stroke-width="3"/>${[[206,92,'#ff6b57',48],[254,92,'#3c7bd9',48],[302,92,'#f6c453',26],[222,70,'#5fd3a8',48],[270,70,'#ff6b57',32],[238,48,'#f6c453',32]].map(([x,y,c,w])=>`<rect x="${x}" y="${y}" width="${w}" height="22" rx="3" fill="${c}"/>${[...Array(Math.round(w/16))].map((_,k)=>`<rect x="${x+4+k*16}" y="${y-5}" width="10" height="6" rx="2" fill="${c}"/>`).join('')}`).join('')}<circle cx="316" cy="56" r="9" fill="#f3cfae"/><rect x="308" y="66" width="16" height="22" rx="4" fill="#6c8cff"/><circle cx="313" cy="55" r="1.4" fill="#222"/><circle cx="319" cy="55" r="1.4" fill="#222"/>`,
+ science:`<rect x="186" y="18" width="156" height="110" rx="4" fill="#fff" stroke="#9fb3c2" stroke-width="3"/><path d="M200 112 L330 112 M200 112 L200 30" stroke="#9fb3c2" stroke-width="2"/><path d="M204 104 C240 104 248 100 262 76 S290 40 326 38" fill="none" stroke="#3c7bd9" stroke-width="3"/>${[[210,103],[228,101],[246,95],[260,80],[272,62],[288,48],[306,42],[322,38],[268,90]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${k===8?'#ff6b57':'#3c7bd9'}"/>`).join('')}<text x="300" y="104" font-size="9" font-family="Nunito" fill="#47676d">IC50</text>`,
+ engineering:`<rect x="186" y="18" width="156" height="110" rx="4" fill="#123a5c"/><g stroke="#9fd6ff" stroke-width="1" opacity=".25">${[...Array(7)].map((_,k)=>`<path d="M${196+k*22} 22 V124"/>`).join('')}${[...Array(5)].map((_,k)=>`<path d="M190 ${30+k*22} H338"/>`).join('')}</g><g fill="none" stroke="#e6f4ff" stroke-width="2.5"><path d="M264 70 L264 124"/><path d="M264 70 L264 26 Q270 46 264 70"/><path d="M264 70 L302 92 Q284 92 264 70"/><path d="M264 70 L226 92 Q238 78 264 70"/></g><circle cx="264" cy="70" r="6" fill="#f6c453"/><text x="330" y="120" font-size="9" font-family="monospace" fill="#f6c453" text-anchor="end">± 0.05</text>`
+};
+
+// Approximate positions, 0 = left pole, 100 = right pole, in POLES order:
+// Communicating, Evaluating, Persuading, Leading, Deciding, Trusting, Disagreeing, Scheduling
+const COUNTRY={
+ "Denmark":[14,30,60,3,25,15,38,10],
+ "Norway":[18,32,58,4,22,16,45,12],
+ "Netherlands":[10,6,50,8,15,18,15,15],
+ "Germany":[15,14,22,45,22,20,20,5],
+ "Switzerland":[12,20,35,30,30,20,40,3],
+ "UK":[25,62,78,40,58,30,60,25],
+ "USA":[6,55,86,35,64,10,45,25],
+ "France":[55,22,14,62,70,55,12,50],
+ "Italy":[60,35,12,60,65,65,20,70],
+ "Israel":[25,8,30,5,60,45,5,55],
+ "Russia":[70,10,25,85,85,72,25,65],
+ "Japan":[95,90,60,88,8,70,95,15],
+ "China":[80,82,70,88,82,85,80,70],
+ "South Korea":[88,75,65,92,85,80,75,55],
+ "India":[70,72,55,82,72,82,60,86],
+ "Brazil":[65,60,62,72,70,80,55,80],
+ "Nigeria":[72,55,60,85,80,80,40,82]
+};
+const HOME=["Denmark","Norway","UK","USA","Germany","France","Netherlands","Italy","Israel","Russia","Japan","China","South Korea","India","Brazil","Nigeria"];
+const SHORT=[["Explicit","Implicit"],["Direct","Indirect"],["Why first","How first"],["Flat","Hierarchical"],["Consensus","Top-down"],["Task","Relationship"],["Debate","Avoid conflict"],["On the clock","Flexible"]];
+
+P.ingrid={n:"Ingrid",from:"Bergen, Norway",skin:"#f6dccd",hair:"#e9cf8f",style:"bun",shirt:"#4a8fd1"};
+P.jake={n:"Jake",from:"Chicago, USA",skin:"#f1cdb0",hair:"#7a4a2a",style:"short",shirt:"#d94f3d"};
+const CC={mette:"Denmark",soren:"Denmark",lars:"Denmark",ingrid:"Norway",jake:"USA",yuki:"Japan",emily:"UK",camille:"France",wei:"China",jonas:"Germany",rafael:"Brazil",avi:"Israel",priya:"India",olu:"Nigeria"};
+
+const DISCUSS={
+ Communicating:"When was a message of yours misread? Was the problem in the words, or between them?",
+ Evaluating:"How do you like to receive criticism, and how do you usually give it? Are those the same?",
+ Persuading:"Do you need the ‘why’ before the ‘how’? What about the people you report to?",
+ Leading:"Would you contradict our CEO in a meeting? What would make that easier, or harder?",
+ Deciding:"How do decisions actually get made here? How does everyone know when one has been made?",
+ Trusting:"What builds trust in this team: reliable delivery, or time spent together?",
+ Disagreeing:"Is open disagreement in our meetings healthy, or do some voices go missing?",
+ Scheduling:"Which of our deadlines are truly fixed, and which quietly flex?"
+};
+
+// Inner thoughts of the colleague on hearing the worst reply (s:0), in round order
+const MIRROR={
+ lead:[
+  "In front of everyone? I said it was difficult. That was the clearest no I could give without embarrassing anyone. Now they think I agreed. What do I do?",
+  "‘It doesn’t work.’ Just like that. I thought we got on. Maybe I’m not good enough for this team.",
+  "More stories. Three anecdotes don’t make a principle. Do they even understand why their own idea works?",
+  "They keep saying yes, so I must keep asking. Back home, changing things without approval would be overstepping. But I can see they’re tired of me.",
+  "We’ve said everything twice. A leader should lead. Why won’t anyone just decide?",
+  "‘Focus on work.’ I do! But how can I trust people I’ve never really talked to? Maybe I don’t belong here.",
+  "‘Constructive’? I WAS being constructive. I was trying to save the project. Why does this feel like being told off?",
+  "Wonderful, they’re relaxed about it. The client fire comes first, and the integration can slide a little more…"],
+ member:[
+  "I told them it was hard for me. That’s as close to ‘please help’ as I can say. They just smiled and walked off.",
+  "Mette says I was rude? I wrote a clear, precise review. That’s what reviews are for. Should I be vague now?",
+  "Page three, and still no demo. I have to leave at 15:30 and I still don’t know if the thing even runs.",
+  "I asked for honesty and got silence. In this company silence means yes. So, Friday it is.",
+  "A vote? We haven’t heard from Yuki or Priya yet. Why the rush? Now half the team will feel overruled.",
+  "No worries. That’s the third time they’ve said no. Maybe they don’t want to be part of the team. I’ll stop asking.",
+  "Oh, they gave up already? I was only getting started. Pity. I liked the idea and wanted to test it properly.",
+  "It’s 14:10. We waited, then started. If it matters to them, why are they late?"],
+ new:[
+  "They haven’t asked a single question all week. Great, everything must be clear. I won’t bother them.",
+  "That was a good talk! I gave two clear tips. Why do they look so upset?",
+  "Ten minutes in and I still don’t know what we’re doing on Monday. Where is this going?",
+  "I gave them full ownership. Two days, and nothing. Maybe they’re not ready for this much freedom.",
+  "We agreed it together, and it’s in the notes. Why are they waiting for permission? Everyone else has started.",
+  "I said ‘maybe some time’, and I meant it. But now they eat alone at their desk. Did I offend them?",
+  "‘It’s all fine.’ Good, they agree. Odd that they looked so tense, though.",
+  "It’s 09:31. Three people have another meeting now. This should have gone on the agenda."]
+};
+ROLES.forEach(r=>r.rounds.forEach((x,k)=>{x.m=MIRROR[r.id][k];x.role=r.id}));
+const BASE=JSON.stringify(ROLES);
+let SECT=null;
+function setSector(id){SECT=SECTORS.find(s=>s.id===id)||SECTORS[0];ROLES=JSON.parse(BASE.replace(/\{(\w+)\}/g,(m,k)=>SECT.w[k]??m))}
+
+function hair(p,back){
+ const h=p.hair,st=p.style;
+ if(back){
+  if(st==='bob')return `<path d="M-43 32 Q-48 -46 0 -45 Q48 -46 43 32 Q30 38 22 30 L-22 30 Q-30 38 -43 32Z" fill="${h}"/>`;
+  if(st==='long')return `<path d="M-44 78 Q-50 -48 0 -46 Q50 -48 44 78 Q24 84 18 40 L-18 40 Q-24 84 -44 78Z" fill="${h}"/>`;
+  if(st==='bun')return `<circle cx="0" cy="-42" r="17" fill="${h}"/>`;
+  return '';
+ }
+ if(st==='short')return `<path d="M-37 -2 Q-40 -42 0 -42 Q40 -42 37 -2 Q32 -22 4 -26 Q-26 -26 -37 -2Z" fill="${h}"/>`;
+ if(st==='curly'){let s='';for(let a=180;a<=360;a+=22){const r=a*Math.PI/180;s+=`<circle cx="${(34*Math.cos(r)).toFixed(1)}" cy="${(-6+30*Math.sin(r)).toFixed(1)}" r="11" fill="${h}"/>`}return s+`<circle cx="0" cy="-30" r="16" fill="${h}"/>`}
+ return `<path d="M-37 -2 Q-38 -41 0 -41 Q38 -41 37 -2 Q22 -22 -6 -20 Q-27 -18 -37 -2Z" fill="${h}"/>`;
+}
+function av(p,x,y,s,mood){
+ const mouth={happy:'M-12 15 Q0 29 12 15',neutral:'M-9 19 Q0 21 9 19',sad:'M-11 24 Q0 14 11 24'}[mood];
+ const brow={happy:'M-20 -11 Q-13 -16 -6 -11 M6 -11 Q13 -16 20 -11',neutral:'M-19 -11 L-7 -12 M7 -12 L19 -11',sad:'M-20 -8 L-7 -14 M7 -14 L20 -8'}[mood];
+ return `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob">
+ <path d="M-58 125 Q-58 54 0 50 Q58 54 58 125Z" fill="${p.shirt}"/>
+ <path d="M-58 125 Q-58 54 0 50 Q12 51 20 53 Q-32 62 -38 125Z" fill="#fff" opacity=".14"/>
+ <path d="M-14 50 L0 64 L14 50Z" fill="#fff" opacity=".5"/>
+ ${hair(p,1)}
+ <rect x="-10" y="26" width="20" height="28" rx="8" fill="${p.skin}"/>
+ <circle r="37" fill="${p.skin}"/>
+ <circle cx="-37" cy="4" r="7" fill="${p.skin}"/><circle cx="37" cy="4" r="7" fill="${p.skin}"/>
+ ${hair(p,0)}
+ <path d="M-30 -30 Q-10 -40 14 -36" stroke="#fff" stroke-width="5" fill="none" opacity=".12" stroke-linecap="round"/>
+ ${p.beard?`<path d="M-31 8 Q-29 42 0 44 Q29 42 31 8 Q20 28 0 28 Q-20 28 -31 8Z" fill="${p.hair}"/>`:''}
+ <g class="eyes"><circle cx="-13" cy="1" r="4.5" fill="#1d1d1d"/><circle cx="13" cy="1" r="4.5" fill="#1d1d1d"/><circle cx="-11.5" cy="-.5" r="1.4" fill="#fff"/><circle cx="14.5" cy="-.5" r="1.4" fill="#fff"/></g>
+ ${p.glasses?'<g fill="none" stroke="#33414a" stroke-width="2.6"><circle cx="-13" cy="1" r="10"/><circle cx="13" cy="1" r="10"/><path d="M-3 1 L3 1"/></g>':''}
+ <path d="${brow}" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+ <circle cx="-23" cy="14" r="6" fill="#ff6b6b" opacity="${mood==='happy'?.35:.18}"/><circle cx="23" cy="14" r="6" fill="#ff6b6b" opacity="${mood==='happy'?.35:.18}"/>
+ <path d="${mouth}" stroke="#6b2a22" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+ </g></g>`;
+}
+
+const sil=(x,y,c,h)=>`<g transform="translate(${x} ${y})"><path d="M-30 60 Q-30 16 0 14 Q30 16 30 60Z" fill="${c}"/><circle r="22" fill="${h}"/></g>`;
+const SC={
+ room:()=>[`<rect width="360" height="240" fill="#e3ebf2"/><rect x="196" y="18" width="148" height="104" rx="6" fill="#9fb8c8"/>
+  <path d="M196 92 L226 92 L226 62 L232 62 L232 92 L262 92 L262 74 L300 74 L300 92 L344 92 L344 122 L196 122Z" fill="#5c7385"/><path d="M310 40 L310 92 M296 44 L330 44" stroke="#f6c453" stroke-width="4"/>
+  <g stroke="#fff" stroke-width="1.5" opacity=".6">${[...Array(9)].map((_,k)=>`<path d="M${206+k*15} ${26+(k%3)*12} l-5 12"/>`).join('')}</g>
+  <path d="M270 18 L270 122 M196 70 L344 70" stroke="#fff" stroke-width="4"/>
+  <circle cx="40" cy="160" r="22" fill="#5fae8a"/><circle cx="54" cy="140" r="16" fill="#7fc8a9"/><rect x="34" y="170" width="24" height="30" fill="#c57b3a"/>`,
+  `<path d="M0 206 L360 206 L360 240 L0 240Z" fill="#d9c3a5"/><rect x="0" y="206" width="360" height="6" fill="#eadbc4"/><rect x="250" y="190" width="50" height="18" rx="3" fill="#fff"/>`],
+ desk:()=>[`<rect width="360" height="240" fill="#eef3f0"/><rect x="214" y="26" width="116" height="80" rx="6" fill="#d9c3a5"/><rect x="224" y="36" width="30" height="24" fill="#fff8ec" transform="rotate(-4 239 48)"/><rect x="262" y="40" width="28" height="22" fill="#f6c453"/><rect x="296" y="34" width="26" height="30" fill="#5fd3a8"/>
+  <g transform="translate(234 72)"><rect width="42" height="28" fill="#c8102e"/><rect x="12" width="6" height="28" fill="#fff"/><rect y="11" width="42" height="6" fill="#fff"/></g>
+  <rect x="30" y="30" width="70" height="70" rx="6" fill="#bfe3f0"/><path d="M30 80 Q60 60 100 76 L100 100 L30 100Z" fill="#8fc7a4"/>`,
+  `<rect x="0" y="196" width="360" height="44" fill="#e9dcc8"/><rect x="0" y="196" width="360" height="6" fill="#f6eee2"/><rect x="230" y="180" width="70" height="22" rx="3" fill="#fff" transform="rotate(-6 265 190)"/><g stroke="#e2556b" stroke-width="2"><path d="M240 186 L286 181"/><path d="M240 192 L270 189"/></g><rect x="300" y="170" width="24" height="28" rx="5" fill="#2f9e8f"/><path d="M324 178 Q334 184 324 192" stroke="#2f9e8f" stroke-width="4" fill="none"/>`],
+ screen:()=>[`<rect width="360" height="240" fill="#d9e6ef"/>${SCREENS[SECT?SECT.id:"software"]}`,
+  `<rect x="0" y="206" width="360" height="34" fill="#5a6b7a"/><rect x="0" y="206" width="360" height="5" fill="#7d8f9e"/>`],
+ pitch:()=>[`<rect width="360" height="240" fill="#d9e6ef"/><rect x="186" y="18" width="156" height="110" rx="4" fill="#fff" stroke="#9fb3c2" stroke-width="3"/>
+  <g fill="#6c8cff"><rect x="206" y="88" width="18" height="26"/><rect x="232" y="70" width="18" height="44"/><rect x="258" y="56" width="18" height="58"/><rect x="284" y="40" width="18" height="74" fill="#ff6b57"/></g><path d="M206 115 L320 115" stroke="#9fb3c2" stroke-width="2"/>`,
+  `<rect x="0" y="206" width="360" height="34" fill="#5a6b7a"/><rect x="0" y="206" width="360" height="5" fill="#7d8f9e"/>`],
+ board:()=>[`<rect width="360" height="240" fill="#eef0e6"/><rect x="186" y="20" width="160" height="120" rx="6" fill="#fff" stroke="#b9bfae" stroke-width="4"/>
+  <g fill="none" stroke-width="3"><rect x="200" y="36" width="44" height="26" rx="4" stroke="#3c7bd9"/><rect x="286" y="36" width="44" height="26" rx="4" stroke="#3c7bd9"/><rect x="243" y="96" width="44" height="26" rx="4" stroke="#ff6b57"/><path d="M244 49 L286 49 M222 62 L258 96 M308 62 L272 96" stroke="#555"/></g>
+  <rect x="300" y="110" width="30" height="24" fill="#f6c453" transform="rotate(6 315 122)"/>`,
+  `<rect x="0" y="210" width="360" height="30" fill="#c9b79e"/>`],
+ team:()=>[`<rect width="360" height="240" fill="#e6eef0"/><rect x="220" y="24" width="120" height="80" rx="6" fill="#9fb8c8"/><path d="M220 84 L250 84 L250 60 L290 60 L290 84 L340 84 L340 104 L220 104Z" fill="#5c7385"/><path d="M280 24 L280 104" stroke="#fff" stroke-width="4"/>
+  <rect x="24" y="30" width="80" height="50" rx="4" fill="#fff" stroke="#c9d3d6" stroke-width="3"/><path d="M34 66 L54 50 L70 58 L94 40" stroke="#3aa17e" stroke-width="3" fill="none"/>`,
+  `<path d="M0 196 L360 196 L360 240 L0 240Z" fill="#d9c3a5"/><rect x="0" y="196" width="360" height="6" fill="#eadbc4"/>${sil(40,196,'#6c8cff','#2a1d16')}${sil(320,196,'#e86fb0','#c9783f')}${sil(262,206,'#47b36b','#111')}`],
+ kantine:()=>[`<rect width="360" height="240" fill="#f3efe6"/><rect x="200" y="20" width="140" height="96" rx="6" fill="#bfe3f0"/><path d="M200 96 Q260 76 340 92 L340 116 L200 116Z" fill="#5c9ec2"/><path d="M270 20 L270 116" stroke="#fff" stroke-width="4"/>
+  <rect x="24" y="24" width="96" height="34" rx="6" fill="#2f6fb0"/><text x="72" y="46" fill="#fff" font-size="14" font-family="Fredoka" text-anchor="middle">Kantine</text>
+  <path d="M216 160 L226 130 L236 160Z" fill="#7fc8a9"/>`,
+  `<rect x="0" y="194" width="360" height="46" fill="#c9a37a"/><rect x="0" y="194" width="360" height="5" fill="#ddbb95"/><rect x="210" y="200" width="100" height="30" rx="6" fill="#6a8a9a"/>
+  <g transform="translate(222 204)"><rect width="34" height="18" rx="3" fill="#5a3b25"/><rect y="-4" width="34" height="6" rx="3" fill="#f2a6a0"/><circle cx="9" cy="-5" r="4" fill="#ffd166"/></g>
+  <g transform="translate(264 204)"><rect width="34" height="18" rx="3" fill="#5a3b25"/><rect y="-4" width="34" height="6" rx="3" fill="#8fc7a4"/><circle cx="24" cy="-6" r="4" fill="#e2556b"/></g>`],
+ fredagsbar:()=>[`<rect width="360" height="240" fill="#2e2a40"/><path d="M0 20 Q90 44 180 20 Q270 44 360 20" stroke="#555" fill="none"/>
+  ${[...Array(12)].map((_,k)=>{const x=15+k*30,y=20+Math.abs(Math.sin(k*1.05))*16;return `<circle cx="${x}" cy="${y+6}" r="5" fill="${['#f6c453','#ff6b57','#5fd3a8'][k%3]}"/><circle cx="${x}" cy="${y+6}" r="12" fill="${['#f6c453','#ff6b57','#5fd3a8'][k%3]}" opacity=".15"/>`}).join('')}
+  <rect x="212" y="60" width="124" height="40" rx="8" fill="#f6c453"/><text x="274" y="87" fill="#2e2a40" font-size="18" font-family="Fredoka" text-anchor="middle">Fredagsbar</text>
+  <rect x="230" y="114" width="96" height="6" fill="#6b5a7a"/>${[0,1,2,3,4].map(k=>`<rect x="${236+k*18}" y="${94+(k%2)*4}" width="9" height="20" rx="3" fill="${k%2?'#3aa17e':'#c57b3a'}"/>`).join('')}`,
+  `<rect x="0" y="198" width="360" height="42" fill="#7a5236"/><rect x="0" y="198" width="360" height="6" fill="#9a6c48"/><g transform="translate(250 168)"><rect width="22" height="32" rx="4" fill="#f6c453" opacity=".9"/><rect width="22" height="8" rx="4" fill="#fff"/></g><g transform="translate(286 172)"><rect width="16" height="28" rx="4" fill="#ff6b57"/></g>`],
+ clock:()=>[`<rect width="360" height="240" fill="#e6edf0"/><circle cx="280" cy="70" r="46" fill="#fff" stroke="#14262c" stroke-width="6"/><circle cx="280" cy="70" r="3" fill="#14262c"/>
+  <path d="M280 70 L280 32" stroke="#ff6b57" stroke-width="4" stroke-linecap="round"/><path d="M280 70 L280 44" stroke="#14262c" stroke-width="5" stroke-linecap="round" transform="rotate(60 280 70)"/>
+  ${[...Array(12)].map((_,k)=>`<path d="M280 28 L280 34" stroke="#14262c" stroke-width="3" transform="rotate(${k*30} 280 70)"/>`).join('')}
+  <rect x="236" y="128" width="88" height="24" rx="12" fill="#ff6b57"/><text x="280" y="145" fill="#fff" font-size="13" font-family="Fredoka" text-anchor="middle">On time</text>`,
+  `<path d="M0 208 L360 208 L360 240 L0 240Z" fill="#8396a3"/><path d="M200 170 L290 170 L300 208 L190 208Z" fill="#33414a"/>`]
+};
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const SK=Object.keys(POLES);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let PROF=null;try{PROF=JSON.parse(store.get('cw2-profile'))}catch(e){}
+if(store.get('cw2-sector'))setSector(store.get('cw2-sector'));
+let role,order,i,trust,deliv,res,mode='full',ws=false,votes=[],cur=null,mirrored=false,other=null;
+const best=id=>+store.get('cw2-'+id)||0;
+const me=sh=>Object.assign({},P.you,{shirt:sh||P.you.shirt});
+function show(v){for(const s of ['intro','sector','profile','roles','play','end'])$(s).hidden=s!==v;window.scrollTo(0,0)}
+
+/* ---------- radar ---------- */
+function radar(svg,series){
+ const cx=180,cy=146,R=88,n=8,pt=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/n,r=R*(.1+.9*v/100);return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ let g='';
+ for(const v of [25,50,75,100])g+=`<polygon points="${SK.map((_,k)=>pt(k,v).join(',')).join(' ')}" fill="none" stroke="#ffffff" stroke-opacity=".14"/>`;
+ SK.forEach((s,k)=>{const [x,y]=pt(k,100),[lx,ly]=pt(k,118);const an=lx<cx-6?'end':lx>cx+6?'start':'middle';
+  g+=`<path d="M${cx} ${cy}L${x} ${y}" stroke="#fff" stroke-opacity=".14"/><text x="${lx}" y="${ly+4}" text-anchor="${an}" font-size="11" font-family="Fredoka,Nunito,sans-serif" fill="#cfe3e6">${s}</text>`});
+ for(const se of series)g+=`<polygon points="${se.v.map((v,k)=>pt(k,v).join(',')).join(' ')}" fill="${se.fill||'none'}" stroke="${se.c}" stroke-width="${se.w||2.5}" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+ const y=series.find(s=>s.you);if(y)g+=y.v.map((v,k)=>{const [x,yy]=pt(k,v);return `<circle cx="${x}" cy="${yy}" r="3.5" fill="${y.c}"/>`}).join('');
+ svg.innerHTML=g;
+}
+const YOU=()=>({v:PROF.vals,c:'#f6c453',fill:'rgba(246,196,83,.28)',w:3,you:1});
+const DK={v:COUNTRY.Denmark,c:'#ff4d5e',w:2};
+
+/* ---------- profile ---------- */
+function profile(){
+ if(!PROF)PROF={country:'Denmark',vals:COUNTRY.Denmark.slice(),tuned:0};
+ $('cList').innerHTML=HOME.map(c=>`<button class="cc${c===PROF.country?' on':''}" data-c="${c}">${c}</button>`).join('');
+ $('sliders').innerHTML=SK.map((s,k)=>`<label class="sl"><span class="slh"><b>${s}</b></span>
+  <input type="range" min="0" max="100" value="${PROF.vals[k]}" data-k="${k}" aria-label="${s}: ${SHORT[k][0]} to ${SHORT[k][1]}">
+  <span class="slp"><span>${SHORT[k][0]}</span><span>${SHORT[k][1]}</span></span></label>`).join('');
+ drawP();show('profile');
+}
+function drawP(){radar($('pRadar'),[YOU(),DK]);$('pName').textContent=PROF.country+(PROF.tuned?' (tuned to you)':'')}
+$('cList').onclick=e=>{const b=e.target.closest('.cc');if(!b)return;PROF={country:b.dataset.c,vals:COUNTRY[b.dataset.c].slice(),tuned:0};profile()};
+$('sliders').oninput=e=>{const k=e.target.dataset.k;if(k==null)return;PROF.vals[+k]=+e.target.value;PROF.tuned=1;drawP()};
+$('saveP').onclick=()=>{store.set('cw2-profile',JSON.stringify(PROF));roles()};
+
+/* ---------- sector ---------- */
+function sectorScreen(){
+ $('secList').innerHTML=SECTORS.map(s=>`<button class="role sec${SECT&&SECT.id===s.id?' on':''}" data-id="${s.id}"><svg viewBox="180 12 168 122" aria-hidden="true">${SCREENS[s.id]}</svg><span><b class="f">${s.name}</b><span>${s.co} · ${s.what}</span></span></button>`).join('');
+ show('sector');
+}
+$('secList').onclick=e=>{const b=e.target.closest('.sec');if(!b)return;setSector(b.dataset.id);store.set('cw2-sector',SECT.id);profile()};
+
+/* ---------- roles ---------- */
+function roles(){
+ if(!SECT)return sectorScreen();
+ if(!PROF)return profile();
+ mode='full';
+ $('editS').textContent=`Company: ${SECT.co} (${SECT.name.toLowerCase()}) · change`;
+ $('editP').textContent=`Your culture: ${PROF.country}${PROF.tuned?' (tuned)':''} · edit`;
+ $('roleList').innerHTML=ROLES.map(r=>{const b=best(r.id);
+  return `<button class="role" data-id="${r.id}"><svg viewBox="-60 -50 120 130" aria-hidden="true">${av(me(r.shirt),0,0,1,'happy')}</svg><span><b class="f">${r.name}</b><span>${r.blurb}</span>${b?`<small>Best: ${b}/16</small>`:''}</span></button>`}).join('');
+ $('ws').checked=ws;show('roles');
+}
+$('editP').onclick=profile;$('editS').onclick=sectorScreen;
+$('ws').onchange=e=>{ws=e.target.checked};
+$('roleList').onclick=e=>{const b=e.target.closest('.role');if(b)start(b.dataset.id)};
+
+/* ---------- daily ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function dailyPick(){const key=today();let h=7;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;const pool=ROLES.flatMap(r=>r.rounds);return pool[h%pool.length]}
+function dailyLine(){const d=store.get('cw2-daily-'+today());$('dailyNote').textContent=d!=null?`Today’s scene played: ${['🟥','🟨','🟩'][+d]}`:'One new scene every day, the same for everyone.'}
+$('daily').onclick=()=>{if(!SECT||!PROF)return sectorScreen();const x=dailyPick();role=ROLES.find(r=>r.id===x.role);mode='daily';order=[x];begin()};
+
+/* ---------- game ---------- */
+function start(id){role=ROLES.find(r=>r.id===id);mode='full';order=shuffle(role.rounds);begin()}
+function begin(){i=0;trust=50;deliv=50;res=[];show('play');round()}
+function meters(){
+ $('tb').style.width=trust+'%';$('db').style.width=deliv+'%';$('tv').textContent=trust;$('dv').textContent=deliv;
+ $('dots').innerHTML=order.map((_,k)=>`<i class="${k<res.length?'s'+res[k].s:k===i?'cur':''}"></i>`).join('');
+}
+function draw(r,mood){const sc=SC[r.scene]();$('scene').innerHTML=sc[0]+av(P[r.who],128,104,1,mood)+sc[1]}
+function gapOf(r){const k=SK.indexOf(r.scale),c=CC[r.who];return {k,c,them:COUNTRY[c][k],you:PROF.vals[k],g:Math.abs(COUNTRY[c][k]-PROF.vals[k])}}
+const gapWord=g=>g<15?'Close':g<35?'Some distance':g<60?'Wide':'Huge';
+function round(){
+ const r=cur=order[i];mirrored=false;
+ $('tag').textContent=`${SECT.co} · ${mode==='daily'?'Daily':role.name} · ${mode==='daily'?r.scale:`Round ${i+1} of ${order.length} · ${r.scale}`}${ws?' · Workshop':''}`;
+ const G=gapOf(r);
+ $('gap').innerHTML=`<span>Your gap with ${P[r.who].n.split(',')[0]} (${G.c})</span><b class="g${G.g<15?0:G.g<35?1:G.g<60?2:3}">${gapWord(G.g)}</b>`;
+ draw(r,'neutral');
+ $('setup').textContent=r.setup;$('who').textContent=`${P[r.who].n} · from ${P[r.who].from}`;$('line').textContent=r.line;
+ const cs=r.cs=shuffle(r.c);votes=cs.map(()=>0);
+ $('choices').innerHTML=cs.map((c,k)=>`<button class="ch${ws?' vote':''}" data-k="${k}">${ws?`<span class="vl">${'ABC'[k]}</span>`:''}<span class="ct">${c.t}</span>${ws?`<span class="vc" id="vc${k}">0</span>`:''}</button>`).join('');
+ $('lock').hidden=!ws;$('lock').disabled=true;
+ $('choices').onclick=e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const k=+b.dataset.k;
+  if(ws){votes[k]++;$('vc'+k).textContent=votes[k];b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');$('lock').disabled=false}
+  else pick(r,cs[k],b)};
+ meters();
+}
+$('lock').onclick=()=>{const k=votes.indexOf(Math.max(...votes));pick(cur,cur.cs[k],document.querySelector(`.ch[data-k="${k}"]`));$('lock').hidden=true};
+function pick(r,c,b){
+ for(const x of document.querySelectorAll('.ch'))x.disabled=true;
+ b.classList.add('pick');
+ const G=gapOf(r),d=[[-12,-6],[5,4],[15,10]][c.s].slice(),bridge=c.s===2&&G.g>=40;
+ if(bridge)d[0]+=5;
+ trust=Math.max(0,Math.min(100,trust+d[0]));deliv=Math.max(0,Math.min(100,deliv+d[1]));
+ res.push({scale:r.scale,s:c.s,who:P[r.who].n.split(',')[0],c:G.c,g:G.g,mir:0});
+ draw(r,['sad','neutral','happy'][c.s]);meters();
+ setTimeout(()=>sheet(r,c,d,G,bridge),700);
+}
+function sheet(r,c,d,G,bridge){
+ $('vt').textContent=['Crossed wires','Close','Spot on!'][c.s];
+ $('vt').style.color=['#c8442f','#b07d10','#13845d'][c.s];
+ const ch=(v,l)=>`<span class="chip ${v>0?'up':'dn'}">${v>0?'+':''}${v} ${l}</span>`;
+ $('chips').innerHTML=ch(d[0],'trust')+' '+ch(d[1],'delivery')+(bridge?' <span class="chip br">Bridge bonus</span>':'');
+ $('react').textContent=c.r;
+ const bst=r.c.find(x=>x.s===2);
+ $('better').hidden=c.s===2;$('better').textContent='Best move: '+bst.t;
+ $('gapnote').textContent=G.g<15?`You and ${G.c} sit close on this scale, so this one should come naturally.`:G.g<40?`There’s some distance between you and ${G.c} here. Worth watching.`:`A big gap: ${G.g} points between you and ${G.c}. This is where you’re most likely to cross wires${c.s===2?', so well bridged':''}.`;
+ $('sname').textContent='The '+r.scale.toLowerCase()+' scale';
+ $('p0').textContent=POLES[r.scale][0];$('p1').textContent=POLES[r.scale][1];
+ const pins=[{n:'You',x:G.you,cl:'you'},{n:G.c,x:G.them,cl:G.c==='Denmark'?'dk':''}];
+ if(G.c!=='Denmark')pins.push({n:'Denmark',x:COUNTRY.Denmark[G.k],cl:'dk'});
+ else{const o=r.dots.find(p=>p[0]!=='Denmark');if(o)pins.push({n:o[0],x:COUNTRY[o[0]]?COUNTRY[o[0]][G.k]:o[1],cl:''})}
+ pins.sort((a,b)=>a.x-b.x);
+ const last={a:-99,b:-99,c:-99};for(const p of pins){p.l=['a','b','c'].find(l=>p.x-last[l]>=24)||'c';last[p.l]=p.x}
+ $('track').innerHTML=pins.map(p=>`<b class="pin ${p.l} ${p.cl}" style="left:${p.x}%"><em>${p.n}</em></b>`).join('');
+ $('insight').textContent=r.ins;
+ $('discuss').hidden=!ws;$('discuss').innerHTML=`<b>Discuss</b>${DISCUSS[r.scale]}`;
+ $('mirrorBtn').hidden=c.s===2;$('mirrorBtn').textContent=`Mirror mode: be ${P[r.who].n.split(',')[0]} for a moment`;
+ $('mirrorBtn').dataset.s=c.s;
+ $('next').textContent=i+1<order.length?'Next colleague':'See your results';
+ $('sheet').hidden=false;$('next').focus({preventScroll:true});
+}
+$('mirrorBtn').onclick=()=>{
+ const r=cur,p=P[r.who],nm=p.n.split(',')[0],w=r.c.find(x=>x.s===0),picked=+$('mirrorBtn').dataset.s;
+ $('mTitle').textContent=`Mirror mode · You are ${nm}`;
+ const sc=SC[r.scene]();
+ $('mScene').innerHTML=sc[0]+`<g transform="translate(360 0) scale(-1 1)">${av(me(role.shirt),70,150,.62,'neutral')}</g>`+av(p,120,104,1,'sad')+sc[1]+
+  `<circle cx="180" cy="60" r="5" fill="#fff"/><circle cx="194" cy="44" r="8" fill="#fff"/><ellipse cx="226" cy="24" rx="26" ry="16" fill="#fff"/><text x="226" y="30" text-anchor="middle" font-size="18" font-family="Fredoka" fill="#2e2250">?!</text>`;
+ $('mHeard').innerHTML=`<span>${picked===0?'You just heard:':'If they had said:'}</span> “${w.t}”`;
+ $('mThought').textContent=r.m;
+ if(!mirrored){mirrored=true;trust=Math.min(100,trust+3);res[res.length-1].mir=1;meters();$('mBonus').hidden=false}else $('mBonus').hidden=true;
+ $('mirror').hidden=false;$('mBack').focus({preventScroll:true});
+};
+$('mBack').onclick=()=>{$('mirror').hidden=true};
+$('next').onclick=()=>{$('sheet').hidden=true;i++;if(i<order.length){round();window.scrollTo(0,0)}else finish()};
+
+/* ---------- end & share ---------- */
+const EM=['🟥','🟨','🟩'];
+function finish(){
+ const tot=res.reduce((a,x)=>a+x.s,0),max=order.length*2;
+ let rk=tot>=14?'Culture cartographer':tot>=10?'Seasoned colleague':tot>=6?'Still finding your feet':'Lost in translation';
+ if(mode==='daily'){rk=['Crossed wires','Nearly there','Spot on!'][tot];store.set('cw2-daily-'+today(),tot)}
+ else if(tot>best(role.id))store.set('cw2-'+role.id,tot);
+ $('rank').textContent=rk;$('score').textContent=`${tot}/${max}`;
+ $('endSub').textContent=mode==='daily'?`Daily Havblik · ${res[0].scale} with ${res[0].who}`:`As ${role.name.toLowerCase()} · final trust ${trust} · delivery ${deliv}`;
+ $('endlist').innerHTML=res.map(x=>`<li><i style="background:${['var(--coral)','var(--sand)','var(--mint)'][x.s]}"></i><span>${x.scale}${x.mir?' <em class="mr">mirrored</em>':''}</span><small>${x.who} · gap ${gapWord(x.g).toLowerCase()}</small></li>`).join('');
+ const met=[...new Set(res.map(x=>x.c).filter(c=>c!=='Denmark'))];
+ other=met[0]||null;
+ $('eChips').innerHTML=met.map(c=>`<button class="cc${c===other?' on':''}" data-c="${c}">${c}</button>`).join('');
+ drawE();
+ const big=SK.map((s,k)=>[s,Math.abs(PROF.vals[k]-COUNTRY.Denmark[k])]).sort((a,b)=>b[1]-a[1])[0];
+ const d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ $('shareTxt').textContent=(mode==='daily'?`Crossed Wires · Daily Havblik ${d} · ${SECT.co}\n${EM[tot]} ${res[0].scale} with ${res[0].who}`:
+  `Crossed Wires · ${SECT.co}\n${role.name} · ${tot}/${max} · ${rk}\n${res.map(x=>EM[x.s]).join('')}`)+
+  `\nMy culture: ${PROF.country}${PROF.tuned?' (tuned)':''}\nBiggest gap to Denmark: ${big[0].toLowerCase()}${res.some(x=>x.mir)?`\nMirrored ${res.filter(x=>x.mir).length}×`:''}`;
+ $('copy').textContent='Copy result';$('fallback').hidden=true;
+ $('again').textContent=mode==='daily'?'Play a full game':'Play this role again';
+ $('swap').hidden=mode==='daily';
+ show('end');
+}
+function drawE(){const s=[YOU(),DK];if(other)s.push({v:COUNTRY[other],c:'#5fd3a8',w:2.5,dash:1});radar($('eRadar'),s);
+ $('eLegend').innerHTML=`<span><i style="background:#f6c453"></i>You</span><span><i style="background:#ff4d5e"></i>Denmark</span>${other?`<span><i style="background:#5fd3a8"></i>${other}</span>`:''}`}
+$('eChips').onclick=e=>{const b=e.target.closest('.cc');if(!b)return;other=b.dataset.c;for(const x of $('eChips').children)x.classList.toggle('on',x===b);drawE()};
+$('copy').onclick=async()=>{const t=$('shareTxt').textContent;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied!'}catch(e){$('fallback').hidden=false;$('fallback').value=t;$('fallback').select();$('copy').textContent='Select the text below to copy'}};
+$('again').onclick=()=>mode==='daily'?roles():start(role.id);
+$('swap').onclick=roles;
+$('go').onclick=sectorScreen;
+
+/* ---------- intro art ---------- */
+const ks=['mette','yuki','camille','olu','jake','soren','priya','avi','ingrid','emily','wei','rafael','jonas'];
+$('introArt').innerHTML=`<rect width="360" height="220" fill="#bfd7e2"/>
+ <path d="M0 120 L40 120 L40 86 L48 86 L48 120 L90 120 L90 96 L150 96 L150 120 L360 120 L360 220 L0 220Z" fill="#7d97a8"/>
+ <path d="M290 40 L290 120 M270 46 L330 46 M320 46 L320 70" stroke="#f6c453" stroke-width="5"/>
+ <rect x="0" y="126" width="360" height="94" fill="#e9e2d4"/>
+ <g transform="translate(150 18)"><rect width="60" height="40" fill="#c8102e"/><rect x="18" width="9" height="40" fill="#fff"/><rect y="16" width="60" height="9" fill="#fff"/></g>
+ <path d="M150 18 L150 70" stroke="#555" stroke-width="2"/>`+
+ ks.map((k,n)=>{const row=n<6?0:1,col=row?n-6:n;return av(P[k],row?30+col*50:36+col*58,row?180:118,row?.42:.38,'happy')}).join('');
+dailyLine();
+
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
